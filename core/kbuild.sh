@@ -35,6 +35,7 @@ OPTIONS (all subcommands):
   --cross <prefix>  Cross-compiler prefix
 
 MODULE OPTIONS:
+  --require-explicit Require explicit --kdir, --arch, --src and --cc/--llvm; forbid install
   --src <path>      Module source directory [current directory]
   --out <path>      Output directory [src directory]
   --target <name>   Make target [modules]
@@ -55,6 +56,10 @@ EXAMPLES:
 
   # Build against a specific kernel tree
   lkf kbuild module --src ./my_module --kdir /usr/src/linux-6.12
+
+  # Fail-closed mode for CI and machine-generated target requests
+  lkf kbuild module --require-explicit --src ./my_module \\
+    --kdir /work/kernel-build --arch arm64 --cc aarch64-linux-gnu-gcc
 
   # Run menuconfig on a custom Kconfig tree
   lkf kbuild config --kconfig ./Kconfig --tool menuconfig
@@ -91,6 +96,10 @@ _kbuild_parse_common() {
     KBUILD_CC="gcc"
     KBUILD_LLVM=0
     KBUILD_CROSS=""
+    KBUILD_KDIR_EXPLICIT=0
+    KBUILD_ARCH_EXPLICIT=0
+    KBUILD_CC_EXPLICIT=0
+    KBUILD_SRC_EXPLICIT=0
 }
 
 _kbuild_make_flags() {
@@ -112,15 +121,17 @@ _kbuild_make_flags() {
 kbuild_cmd_module() {
     _kbuild_parse_common
     local src_dir="${PWD}" out_dir="" target="modules" do_install=0
+    local require_explicit=0
 
     while [[ $# -gt 0 ]]; do
         case "$1" in
-            --kdir)    KBUILD_KDIR="$2"; shift 2 ;;
-            --arch)    KBUILD_ARCH="$2"; shift 2 ;;
-            --cc)      KBUILD_CC="$2"; shift 2 ;;
-            --llvm)    KBUILD_LLVM=1; shift ;;
+            --kdir)    KBUILD_KDIR="$2"; KBUILD_KDIR_EXPLICIT=1; shift 2 ;;
+            --arch)    KBUILD_ARCH="$2"; KBUILD_ARCH_EXPLICIT=1; shift 2 ;;
+            --cc)      KBUILD_CC="$2"; KBUILD_CC_EXPLICIT=1; shift 2 ;;
+            --llvm)    KBUILD_LLVM=1; KBUILD_CC_EXPLICIT=1; shift ;;
             --cross)   KBUILD_CROSS="$2"; shift 2 ;;
-            --src)     src_dir="$2"; shift 2 ;;
+            --src)     src_dir="$2"; KBUILD_SRC_EXPLICIT=1; shift 2 ;;
+            --require-explicit) require_explicit=1; shift ;;
             --out)     out_dir="$2"; shift 2 ;;
             --target)  target="$2"; shift 2 ;;
             --install) do_install=1; shift ;;
@@ -128,6 +139,19 @@ kbuild_cmd_module() {
             *) lkf_die "Unknown option: $1" ;;
         esac
     done
+
+    if [[ "${require_explicit}" -eq 1 ]]; then
+        [[ "${KBUILD_KDIR_EXPLICIT}" -eq 1 ]] || \
+            lkf_die "--require-explicit needs an explicit --kdir; host kernel defaults are disabled"
+        [[ "${KBUILD_ARCH_EXPLICIT}" -eq 1 ]] || \
+            lkf_die "--require-explicit needs an explicit --arch; host architecture defaults are disabled"
+        [[ "${KBUILD_SRC_EXPLICIT}" -eq 1 ]] || \
+            lkf_die "--require-explicit needs an explicit --src module source directory"
+        [[ "${KBUILD_CC_EXPLICIT}" -eq 1 ]] || \
+            lkf_die "--require-explicit needs an explicit --cc or --llvm toolchain selection"
+        [[ "${do_install}" -eq 0 ]] || \
+            lkf_die "--require-explicit is build-only and cannot be combined with --install"
+    fi
 
     [[ -d "${KBUILD_KDIR}" ]] || \
         lkf_die "Kernel build directory not found: ${KBUILD_KDIR}"

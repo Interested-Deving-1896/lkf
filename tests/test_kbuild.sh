@@ -148,6 +148,41 @@ assert_exits_nonzero "module: missing --src fails" \
              source '${LKF_ROOT}/core/kbuild.sh'; \
              kbuild_cmd_module --kdir ${TMPDIR_TEST} --src /nonexistent/src"
 
+# ── 11-15: fail-closed explicit target mode ──────────────────────────────────
+echo ""
+echo "-- kbuild explicit target mode --"
+
+assert_exits_nonzero "explicit mode: missing --kdir fails closed" \
+    bash -c "source '${LKF_ROOT}/core/lib.sh'; source '${LKF_ROOT}/core/detect.sh'; source '${LKF_ROOT}/core/kbuild.sh'; kbuild_cmd_module --require-explicit --arch x86_64 --cc gcc --src '${TMPDIR_TEST}'"
+assert_exits_nonzero "explicit mode: missing --arch fails closed" \
+    bash -c "source '${LKF_ROOT}/core/lib.sh'; source '${LKF_ROOT}/core/detect.sh'; source '${LKF_ROOT}/core/kbuild.sh'; kbuild_cmd_module --require-explicit --kdir '${TMPDIR_TEST}' --cc gcc --src '${TMPDIR_TEST}'"
+assert_exits_nonzero "explicit mode: missing --src fails closed" \
+    bash -c "source '${LKF_ROOT}/core/lib.sh'; source '${LKF_ROOT}/core/detect.sh'; source '${LKF_ROOT}/core/kbuild.sh'; kbuild_cmd_module --require-explicit --kdir '${TMPDIR_TEST}' --arch x86_64 --cc gcc"
+assert_exits_nonzero "explicit mode: missing toolchain fails closed" \
+    bash -c "source '${LKF_ROOT}/core/lib.sh'; source '${LKF_ROOT}/core/detect.sh'; source '${LKF_ROOT}/core/kbuild.sh'; kbuild_cmd_module --require-explicit --kdir '${TMPDIR_TEST}' --arch x86_64 --src '${TMPDIR_TEST}'"
+assert_exits_nonzero "explicit mode: --install is forbidden" \
+    bash -c "source '${LKF_ROOT}/core/lib.sh'; source '${LKF_ROOT}/core/detect.sh'; source '${LKF_ROOT}/core/kbuild.sh'; kbuild_cmd_module --require-explicit --kdir '${TMPDIR_TEST}' --arch x86_64 --cc gcc --src '${TMPDIR_TEST}' --install"
+
+# A fake make executable proves the strict request carries the selected target,
+# toolchain and explicit KDIR without running a kernel build.
+FAKE_BIN="${TMPDIR_TEST}/fake-bin"
+FAKE_KDIR="${TMPDIR_TEST}/fake-kdir"
+FAKE_MODULE="${TMPDIR_TEST}/fake-module"
+mkdir -p "${FAKE_BIN}" "${FAKE_KDIR}" "${FAKE_MODULE}"
+cat > "${FAKE_BIN}/make" <<'EOF'
+#!/usr/bin/env bash
+echo "$*" >> "${LKF_MAKE_LOG}"
+EOF
+chmod +x "${FAKE_BIN}/make"
+export LKF_MAKE_LOG="${TMPDIR_TEST}/make-args.log"
+PATH="${FAKE_BIN}:${PATH}"
+export PATH
+strict_out=$(kbuild_cmd_module --require-explicit --kdir "${FAKE_KDIR}" --arch aarch64 --cc aarch64-linux-gnu-gcc --src "${FAKE_MODULE}" 2>&1)
+strict_args=$(cat "${LKF_MAKE_LOG}")
+assert_contains "explicit mode: passes target ARCH" "ARCH=arm64" "${strict_args}"
+assert_contains "explicit mode: passes selected compiler" "CC=aarch64-linux-gnu-gcc" "${strict_args}"
+assert_contains "explicit mode: uses selected KDIR" "${FAKE_KDIR}" "${strict_out}"
+
 # ── 11-13: kbuild_cmd_info ────────────────────────────────────────────────────
 echo ""
 echo "-- kbuild_cmd_info --"
