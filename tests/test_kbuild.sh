@@ -152,15 +152,15 @@ assert_exits_nonzero "module: missing --src fails" \
 echo ""
 echo "-- kbuild explicit target mode --"
 
-assert_exits_nonzero "explicit mode: missing --kdir fails closed" \\
+assert_exits_nonzero "explicit mode: missing --kdir fails closed" \
     bash -c "source '${LKF_ROOT}/core/lib.sh'; source '${LKF_ROOT}/core/detect.sh'; source '${LKF_ROOT}/core/kbuild.sh'; kbuild_cmd_module --require-explicit --arch x86_64 --cc gcc --src '${TMPDIR_TEST}'"
-assert_exits_nonzero "explicit mode: missing --arch fails closed" \\
+assert_exits_nonzero "explicit mode: missing --arch fails closed" \
     bash -c "source '${LKF_ROOT}/core/lib.sh'; source '${LKF_ROOT}/core/detect.sh'; source '${LKF_ROOT}/core/kbuild.sh'; kbuild_cmd_module --require-explicit --kdir '${TMPDIR_TEST}' --cc gcc --src '${TMPDIR_TEST}'"
-assert_exits_nonzero "explicit mode: missing --src fails closed" \\
+assert_exits_nonzero "explicit mode: missing --src fails closed" \
     bash -c "source '${LKF_ROOT}/core/lib.sh'; source '${LKF_ROOT}/core/detect.sh'; source '${LKF_ROOT}/core/kbuild.sh'; kbuild_cmd_module --require-explicit --kdir '${TMPDIR_TEST}' --arch x86_64 --cc gcc"
-assert_exits_nonzero "explicit mode: missing toolchain fails closed" \\
+assert_exits_nonzero "explicit mode: missing toolchain fails closed" \
     bash -c "source '${LKF_ROOT}/core/lib.sh'; source '${LKF_ROOT}/core/detect.sh'; source '${LKF_ROOT}/core/kbuild.sh'; kbuild_cmd_module --require-explicit --kdir '${TMPDIR_TEST}' --arch x86_64 --src '${TMPDIR_TEST}'"
-assert_exits_nonzero "explicit mode: --install is forbidden" \\
+assert_exits_nonzero "explicit mode: --install is forbidden" \
     bash -c "source '${LKF_ROOT}/core/lib.sh'; source '${LKF_ROOT}/core/detect.sh'; source '${LKF_ROOT}/core/kbuild.sh'; kbuild_cmd_module --require-explicit --kdir '${TMPDIR_TEST}' --arch x86_64 --cc gcc --src '${TMPDIR_TEST}' --install"
 
 # A fake make executable proves the strict request carries the selected target,
