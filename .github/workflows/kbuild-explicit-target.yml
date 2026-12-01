@@ -1,0 +1,27 @@
+name: Kbuild explicit target contract
+
+on:
+  pull_request:
+    paths:
+      - "core/kbuild.sh"
+      - "tests/test_kbuild.sh"
+      - ".github/workflows/kbuild-explicit-target.yml"
+  push:
+    branches: [main]
+    paths:
+      - "core/kbuild.sh"
+      - "tests/test_kbuild.sh"
+      - ".github/workflows/kbuild-explicit-target.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  kbuild-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax-check Kbuild library and tests
+        run: bash -n core/kbuild.sh tests/test_kbuild.sh
+      - name: Run Kbuild contract tests
+        run: bash tests/test_kbuild.sh
