@@ -141,15 +141,15 @@ kbuild_cmd_module() {
     done
 
     if [[ "${require_explicit}" -eq 1 ]]; then
-        [[ "${KBUILD_KDIR_EXPLICIT}" -eq 1 ]] || \\
+        [[ "${KBUILD_KDIR_EXPLICIT}" -eq 1 ]] || \
             lkf_die "--require-explicit needs an explicit --kdir; host kernel defaults are disabled"
-        [[ "${KBUILD_ARCH_EXPLICIT}" -eq 1 ]] || \\
+        [[ "${KBUILD_ARCH_EXPLICIT}" -eq 1 ]] || \
             lkf_die "--require-explicit needs an explicit --arch; host architecture defaults are disabled"
-        [[ "${KBUILD_SRC_EXPLICIT}" -eq 1 ]] || \\
+        [[ "${KBUILD_SRC_EXPLICIT}" -eq 1 ]] || \
             lkf_die "--require-explicit needs an explicit --src module source directory"
-        [[ "${KBUILD_CC_EXPLICIT}" -eq 1 ]] || \\
+        [[ "${KBUILD_CC_EXPLICIT}" -eq 1 ]] || \
             lkf_die "--require-explicit needs an explicit --cc or --llvm toolchain selection"
-        [[ "${do_install}" -eq 0 ]] || \\
+        [[ "${do_install}" -eq 0 ]] || \
             lkf_die "--require-explicit is build-only and cannot be combined with --install"
     fi
 
