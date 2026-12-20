@@ -78,15 +78,24 @@ _xm_cross_prefix() {
 _xm_check_toolchain() {
     local arch="$1" cc="$2"
     local prefix
+
+    # An empty prefix is valid only for an explicitly supported native
+    # target. Unknown targets must never fall through to the host compiler.
+    case "${arch}" in
+        x86_64|aarch64|arm|riscv64|mips|mips64|ppc64le|s390x|loongarch64) ;;
+        *) return 2 ;;
+    esac
+
     prefix="$(_xm_cross_prefix "${arch}")"
 
     if [[ "${cc}" == "clang" ]]; then
-        # clang uses --target= flag, no prefix needed — just check clang exists
+        # Presence of clang is only a prerequisite; target support is not
+        # established by this check and must be validated by the build.
         command -v clang &>/dev/null && return 0 || return 1
     fi
 
     if [[ -z "${prefix}" ]]; then
-        # Native build — check gcc
+        # Native x86_64 build — check gcc
         command -v gcc &>/dev/null && return 0 || return 1
     fi
 
@@ -131,11 +140,17 @@ _xm_run_cell() {
     mkdir -p "${cell_dir}"
     _xm_set_log "${arch}" "${cc}" "${log_file}"
 
-    # Check toolchain availability
-    if ! _xm_check_toolchain "${arch}" "${cc}"; then
+    # Check target mapping and toolchain availability separately.
+    local check_status=0
+    _xm_check_toolchain "${arch}" "${cc}" || check_status=$?
+    if [[ "${check_status}" -ne 0 ]]; then
         _xm_set_result "${arch}" "${cc}" "SKIP"
         _xm_set_time   "${arch}" "${cc}" "0"
-        echo "SKIP: ${arch} × ${cc} (toolchain not found)" >> "${log_file}"
+        if [[ "${check_status}" -eq 2 ]]; then
+            echo "SKIP: ${arch} × ${cc} (unsupported architecture mapping)" >> "${log_file}"
+        else
+            echo "SKIP: ${arch} × ${cc} (toolchain not found)" >> "${log_file}"
+        fi
         return 0
     fi
 
@@ -292,8 +307,13 @@ xm_main() {
             for cc in "${_XM_CC_LIST[@]}"; do
                 local prefix
                 prefix="$(_xm_cross_prefix "${arch}")"
-                local avail="✓"
-                _xm_check_toolchain "${arch}" "${cc}" || avail="✗ (toolchain missing)"
+                local avail="✓" check_status=0
+                _xm_check_toolchain "${arch}" "${cc}" || check_status=$?
+                case "${check_status}" in
+                    0) : ;;
+                    2) avail="✗ (unsupported architecture)" ;;
+                    *) avail="✗ (toolchain missing)" ;;
+                esac
                 printf "  %-10s × %-6s  cross=%-28s  %s\n" \
                     "${arch}" "${cc}" "${prefix:-<native>}" "${avail}"
             done
