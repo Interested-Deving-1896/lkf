@@ -137,6 +137,22 @@ _xm_cross_prefix() {
 assert_exits_nonzero "_xm_check_toolchain: missing cross-compiler returns non-zero" \
     _xm_check_toolchain __test_absent__ gcc
 
+# Unknown architectures must not be treated as native merely because their
+# cross-prefix mapping is empty (and gcc happens to be installed).
+if command -v gcc &>/dev/null; then
+    if _xm_check_toolchain sparc gcc >/dev/null 2>&1; then
+        fail_test "_xm_check_toolchain: unknown architecture rejected"
+    else
+        status=$?
+        if [[ "${status}" -eq 2 ]]; then
+            ok "_xm_check_toolchain: unknown architecture rejected as unsupported"
+        else
+            fail_test "_xm_check_toolchain: unknown architecture returns unsupported status 2 (got ${status})"
+        fi
+    fi
+fi
+
+
 # ── 13-14: _xm_colour ────────────────────────────────────────────────────────
 echo ""
 echo "-- _xm_colour --"
