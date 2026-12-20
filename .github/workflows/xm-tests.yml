@@ -1,0 +1,31 @@
+name: LKF xm unit tests
+
+on:
+  pull_request:
+    paths:
+      - "core/xm.sh"
+      - "tests/test_xm.sh"
+      - ".github/workflows/xm-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lkf-xm-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  xm-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+
+      - name: Check shell syntax
+        run: bash -n core/xm.sh tests/test_xm.sh
+
+      - name: Run xm regression tests
+        run: bash tests/test_xm.sh
