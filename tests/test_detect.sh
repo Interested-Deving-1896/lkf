@@ -51,6 +51,12 @@ assert_eq "riscv64 -> riscv"      "riscv"     "$(arch_to_kernel_arch riscv64)"
 assert_eq "loongarch64 -> loongarch" "loongarch" "$(arch_to_kernel_arch loongarch64)"
 assert_eq "powerpc -> powerpc"    "powerpc"   "$(arch_to_kernel_arch powerpc)"
 assert_eq "s390 -> s390"          "s390"      "$(arch_to_kernel_arch s390)"
+assert_eq "amd64 -> x86_64"      "x86_64"    "$(arch_to_kernel_arch amd64)"
+assert_eq "arm64 -> arm64"        "arm64"     "$(arch_to_kernel_arch arm64)"
+assert_eq "armhf -> arm"           "arm"       "$(arch_to_kernel_arch armhf)"
+assert_eq "armv7l -> arm"          "arm"       "$(arch_to_kernel_arch armv7l)"
+assert_eq "ppc64le -> powerpc"     "powerpc"   "$(arch_to_kernel_arch ppc64le)"
+assert_eq "s390x -> s390"          "s390"      "$(arch_to_kernel_arch s390x)"
 assert_eq "mips64el -> mips"      "mips"      "$(arch_to_kernel_arch mips64el)"
 assert_eq "unknown architecture rejected" "2" "$(
     arch_to_kernel_arch sparc >/dev/null 2>&1
