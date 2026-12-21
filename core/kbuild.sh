@@ -94,8 +94,9 @@ _kbuild_parse_common() {
 }
 
 _kbuild_make_flags() {
-    local flags=()
-    flags+=("ARCH=$(arch_to_kernel_arch "${KBUILD_ARCH}")")
+    local flags=() kernel_arch
+    kernel_arch=$(arch_to_kernel_arch "${KBUILD_ARCH}") || return $?
+    flags+=("ARCH=${kernel_arch}")
     if [[ "${KBUILD_LLVM}" -eq 1 ]]; then
         flags+=("LLVM=1" "LLVM_IAS=1" "CC=clang" "LD=ld.lld" "AR=llvm-ar"
                 "NM=llvm-nm" "STRIP=llvm-strip" "OBJCOPY=llvm-objcopy"
@@ -134,8 +135,10 @@ kbuild_cmd_module() {
     [[ -d "${src_dir}" ]] || \
         lkf_die "Module source directory not found: ${src_dir}"
 
-    local make_flags
-    read -ra make_flags <<< "$(_kbuild_make_flags)"
+    local make_flags flags_output
+    flags_output=$(_kbuild_make_flags) || \
+        lkf_die "Unsupported architecture for Kbuild operation: ${KBUILD_ARCH}"
+    read -ra make_flags <<< "${flags_output}"
 
     local make_cmd=(make -C "${KBUILD_KDIR}" M="${src_dir}" "${make_flags[@]}")
     [[ -n "${out_dir}" ]] && make_cmd+=(O="${out_dir}")
@@ -177,8 +180,10 @@ kbuild_cmd_config() {
         esac
     done
 
-    local make_flags
-    read -ra make_flags <<< "$(_kbuild_make_flags)"
+    local make_flags flags_output
+    flags_output=$(_kbuild_make_flags) || \
+        lkf_die "Unsupported architecture for Kbuild operation: ${KBUILD_ARCH}"
+    read -ra make_flags <<< "${flags_output}"
 
     if [[ -n "${kconfig_file}" ]]; then
         # Out-of-tree Kconfig: use the kernel's conf/mconf tools directly
@@ -227,8 +232,10 @@ kbuild_cmd_defconfig() {
         esac
     done
 
-    local make_flags
-    read -ra make_flags <<< "$(_kbuild_make_flags)"
+    local make_flags flags_output
+    flags_output=$(_kbuild_make_flags) || \
+        lkf_die "Unsupported architecture for Kbuild operation: ${KBUILD_ARCH}"
+    read -ra make_flags <<< "${flags_output}"
 
     if [[ -n "${kconfig_file}" ]]; then
         local kconfig_tools="${KBUILD_KDIR}/scripts/kconfig"
@@ -265,8 +272,10 @@ kbuild_cmd_validate() {
 
     [[ -f "${config_file}" ]] || lkf_die ".config not found: ${config_file}"
 
-    local make_flags
-    read -ra make_flags <<< "$(_kbuild_make_flags)"
+    local make_flags flags_output
+    flags_output=$(_kbuild_make_flags) || \
+        lkf_die "Unsupported architecture for Kbuild operation: ${KBUILD_ARCH}"
+    read -ra make_flags <<< "${flags_output}"
 
     lkf_step "Validating ${config_file}"
 
@@ -345,7 +354,10 @@ kbuild_cmd_info() {
 
     echo "Kbuild environment:"
     echo "  KDIR    : ${KBUILD_KDIR}"
-    echo "  ARCH    : $(arch_to_kernel_arch "${KBUILD_ARCH}") (host: ${KBUILD_ARCH})"
+    local kernel_arch
+    kernel_arch=$(arch_to_kernel_arch "${KBUILD_ARCH}") || \
+        lkf_die "Unsupported architecture for Kbuild info: ${KBUILD_ARCH}"
+    echo "  ARCH    : ${kernel_arch} (host: ${KBUILD_ARCH})"
     echo "  CC      : ${KBUILD_CC}"
     echo "  LLVM    : ${KBUILD_LLVM}"
     echo "  CROSS   : ${KBUILD_CROSS:-<none>}"
@@ -361,7 +373,9 @@ kbuild_cmd_info() {
         echo "  KDIR ok : NO (directory not found)"
     fi
 
-    local make_flags
-    read -ra make_flags <<< "$(_kbuild_make_flags)"
+    local make_flags flags_output
+    flags_output=$(_kbuild_make_flags) || \
+        lkf_die "Unsupported architecture for Kbuild operation: ${KBUILD_ARCH}"
+    read -ra make_flags <<< "${flags_output}"
     echo "  flags   : ${make_flags[*]}"
 }

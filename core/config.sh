@@ -63,7 +63,8 @@ config_apply() {
     local lto="$8"
 
     local kernel_arch
-    kernel_arch=$(arch_to_kernel_arch "${arch}")
+    kernel_arch=$(arch_to_kernel_arch "${arch}") || \
+        lkf_die "Unsupported architecture for config operation: ${arch}"
 
     lkf_step "Configuring kernel: source=${config_source}, target=${target_profile}"
 
@@ -192,7 +193,8 @@ config_cmd_generate() {
     done
     [[ -z "${arch}" ]] && arch=$(detect_host_arch)
     local kernel_arch
-    kernel_arch=$(arch_to_kernel_arch "${arch}")
+    kernel_arch=$(arch_to_kernel_arch "${arch}") || \
+        lkf_die "Unsupported architecture for config operation: ${arch}"
     lkf_info "Generating config: source=${source}, arch=${kernel_arch}, output=${output}${cross:+, cross=${cross}}"
     # Requires a source dir - delegate to build pipeline
     lkf_warn "Run 'lkf build --config ${source}' to generate config within a build."

@@ -147,6 +147,9 @@ build_main() {
 
     # Resolve defaults
     [[ -z "${LKF_ARCH}" ]] && LKF_ARCH=$(detect_host_arch)
+    local validated_kernel_arch
+    validated_kernel_arch=$(arch_to_kernel_arch "${LKF_ARCH}") || \
+        lkf_die "Unsupported architecture for build: ${LKF_ARCH}"
     [[ -z "${LKF_THREADS}" ]] && LKF_THREADS=$(lkf_nproc)
     [[ -z "${LKF_CC}" ]] && LKF_CC=$(detect_cc)
     [[ -z "${LKF_OUTPUT_FORMAT}" ]] && LKF_OUTPUT_FORMAT=$(detect_default_output_format)
@@ -349,7 +352,8 @@ build_stage_package() {
 build_make() {
     local src_dir="$1"; shift
     local kernel_arch
-    kernel_arch=$(arch_to_kernel_arch "${LKF_ARCH}")
+    kernel_arch=$(arch_to_kernel_arch "${LKF_ARCH}") || \
+        lkf_die "Unsupported architecture for build: ${LKF_ARCH}"
 
     local make_cmd=(
         make
