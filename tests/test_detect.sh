@@ -51,6 +51,15 @@ assert_eq "riscv64 -> riscv"      "riscv"     "$(arch_to_kernel_arch riscv64)"
 assert_eq "loongarch64 -> loongarch" "loongarch" "$(arch_to_kernel_arch loongarch64)"
 assert_eq "powerpc -> powerpc"    "powerpc"   "$(arch_to_kernel_arch powerpc)"
 assert_eq "s390 -> s390"          "s390"      "$(arch_to_kernel_arch s390)"
+assert_eq "mips64el -> mips"      "mips"      "$(arch_to_kernel_arch mips64el)"
+assert_eq "unknown architecture rejected" "2" "$(
+    arch_to_kernel_arch sparc >/dev/null 2>&1
+    echo $?
+)"
+assert_eq "empty architecture rejected" "2" "$(
+    arch_to_kernel_arch "" >/dev/null 2>&1
+    echo $?
+)"
 
 # ── detect_host_arch / detect_distro / detect_pkg_manager (live) ─────────────
 echo ""
