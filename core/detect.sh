@@ -29,7 +29,7 @@ arch_to_kernel_arch() {
         arm)                            echo "arm" ;;
         riscv64)                        echo "riscv" ;;
         loongarch64)                    echo "loongarch" ;;
-        mips|mipsel|mips64|mips64el|mipsn32|mipsn32el)
+        mips*)
                                         echo "mips" ;;
         powerpc)                        echo "powerpc" ;;
         s390)                           echo "s390" ;;
