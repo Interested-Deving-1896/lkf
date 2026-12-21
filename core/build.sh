@@ -349,7 +349,8 @@ build_stage_package() {
 build_make() {
     local src_dir="$1"; shift
     local kernel_arch
-    kernel_arch=$(arch_to_kernel_arch "${LKF_ARCH}")
+    kernel_arch=$(arch_to_kernel_arch "${LKF_ARCH}") || \
+        lkf_die "Unsupported architecture for build: ${LKF_ARCH}"
 
     local make_cmd=(
         make
