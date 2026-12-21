@@ -34,7 +34,7 @@ arch_to_kernel_arch() {
         powerpc)                        echo "powerpc" ;;
         s390)                           echo "s390" ;;
         *)
-            printf '[lkf ERROR] Unsupported kernel architecture: %s\\n' "${target_arch:-<empty>}" >&2
+            printf '[lkf ERROR] Unsupported kernel architecture: %s\n' "${target_arch:-<empty>}" >&2
             return 2
             ;;
     esac
