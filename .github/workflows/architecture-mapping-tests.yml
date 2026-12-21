@@ -7,7 +7,8 @@ on:
       - "core/config.sh"
       - "core/kbuild.sh"
       - "core/build.sh"
-      - "tests/test_detect.sh"\n      - "tests/test_architecture_guards.sh"
+      - "tests/test_detect.sh"
+      - "tests/test_architecture_guards.sh"
       - ".github/workflows/architecture-mapping-tests.yml"
 
 permissions:
@@ -28,7 +29,10 @@ jobs:
           persist-credentials: false
 
       - name: Check shell syntax
-        run: bash -n core/detect.sh core/config.sh core/kbuild.sh core/build.sh tests/test_detect.sh
+        run: bash -n core/detect.sh core/config.sh core/kbuild.sh core/build.sh tests/test_detect.sh tests/test_architecture_guards.sh
 
       - name: Run architecture detection tests
         run: bash tests/test_detect.sh
+
+      - name: Run fail-closed entry-point tests
+        run: bash tests/test_architecture_guards.sh
