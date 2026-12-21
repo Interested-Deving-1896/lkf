@@ -7,7 +7,7 @@ on:
       - "core/config.sh"
       - "core/kbuild.sh"
       - "core/build.sh"
-      - "tests/test_detect.sh"
+      - "tests/test_detect.sh"\n      - "tests/test_architecture_guards.sh"
       - ".github/workflows/architecture-mapping-tests.yml"
 
 permissions:
