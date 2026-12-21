@@ -24,15 +24,15 @@ detect_host_arch() {
 arch_to_kernel_arch() {
     local target_arch="${1:-}"
     case "${target_arch}" in
-        x86_64)                         echo "x86_64" ;;
-        aarch64)                        echo "arm64" ;;
-        arm)                            echo "arm" ;;
+        x86_64|amd64)                   echo "x86_64" ;;
+        aarch64|arm64)                  echo "arm64" ;;
+        arm|armhf|armv7*)               echo "arm" ;;
         riscv64)                        echo "riscv" ;;
         loongarch64)                    echo "loongarch" ;;
         mips*)
                                         echo "mips" ;;
-        powerpc)                        echo "powerpc" ;;
-        s390)                           echo "s390" ;;
+        powerpc|ppc64le)                echo "powerpc" ;;
+        s390|s390x)                     echo "s390" ;;
         *)
             printf '[lkf ERROR] Unsupported kernel architecture: %s\n' "${target_arch:-<empty>}" >&2
             return 2
