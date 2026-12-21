@@ -1,0 +1,34 @@
+name: LKF architecture mapping tests
+
+on:
+  pull_request:
+    paths:
+      - "core/detect.sh"
+      - "core/config.sh"
+      - "core/kbuild.sh"
+      - "core/build.sh"
+      - "tests/test_detect.sh"
+      - ".github/workflows/architecture-mapping-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lkf-architecture-mapping-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  architecture-mapping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+
+      - name: Check shell syntax
+        run: bash -n core/detect.sh core/config.sh core/kbuild.sh core/build.sh tests/test_detect.sh
+
+      - name: Run architecture detection tests
+        run: bash tests/test_detect.sh
