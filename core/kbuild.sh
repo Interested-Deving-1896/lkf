@@ -94,8 +94,9 @@ _kbuild_parse_common() {
 }
 
 _kbuild_make_flags() {
-    local flags=()
-    flags+=("ARCH=$(arch_to_kernel_arch "${KBUILD_ARCH}")")
+    local flags=() kernel_arch
+    kernel_arch=$(arch_to_kernel_arch "${KBUILD_ARCH}") || return $?
+    flags+=("ARCH=${kernel_arch}")
     if [[ "${KBUILD_LLVM}" -eq 1 ]]; then
         flags+=("LLVM=1" "LLVM_IAS=1" "CC=clang" "LD=ld.lld" "AR=llvm-ar"
                 "NM=llvm-nm" "STRIP=llvm-strip" "OBJCOPY=llvm-objcopy"
